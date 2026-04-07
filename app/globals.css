@@ -1,0 +1,694 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Fonts ─────────────────────────────────────────────────────────────────────
+   Convert:       Instrument Serif (display/headlines) + Darker Grotesque (body/UI)
+   Sidekick:      Inter (all text)
+   Claude Skills: Inter (all text) + Source Serif 4 (editorial display accents only)
+   ──────────────────────────────────────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Darker+Grotesque:wght@400;500;600;700;800;900&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,500;1,8..60,300;1,8..60,400&display=swap');
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   DESIGN TOKENS
+   Three fully independent colour + surface namespaces.
+   Semantic shell/filter/card variables remap per active library.
+   ═══════════════════════════════════════════════════════════════════════════════ */
+@layer base {
+  :root {
+    /* ── Legacy brand colours (Tailwind utilities, shared globally) ── */
+    --dg:           #27382f;
+    --lg:           #c9deb6;
+    --fg:           #499e6b;
+    --cream:        #faf9f7;
+    --brand-black:  #171717;
+    --brand-yellow: #ffec82;
+    --brand-orange: #ffa366;
+    --brand-gray:   #7a8a84;
+    --brand-border: #e4ede8;
+    --brand-text:   #3c4840;
+
+    /* ── CONVERT namespace (--cv-*)
+         Public pages, admin, footer, editorial surfaces
+         Palette: deep forest green + warm cream ── */
+    --cv-bg:            #faf9f7;
+    --cv-header:        #27382f;
+    --cv-surface:       #ffffff;
+    --cv-surface-muted: #f2f5f1;
+    --cv-dg:            #27382f;
+    --cv-lg:            #c9deb6;
+    --cv-fg:            #499e6b;
+    --cv-text:          #1e2b25;
+    --cv-text-muted:    #7a8a84;
+    --cv-border:        #d8e4da;
+    --cv-border-strong: #b9cec2;
+
+    /* ── SIDEKICK namespace (--sk-*)
+         Logged-in prompt library ONLY
+         Palette: deep navy-purple + light lavender, high-contrast product UI ── */
+    --sk-header:          #1a1735;
+    --sk-bg:              #ecedf7;
+    --sk-surface:         #ffffff;
+    --sk-surface-muted:   #f5f4fb;
+    --sk-accent:          #5c4de6;
+    --sk-accent-bright:   #7c6ff7;
+    --sk-accent-soft:     rgba(92, 77, 230, 0.12);
+    --sk-text:            #0f0e1a;
+    --sk-text-muted:      #524f72;
+    --sk-border:          #d5d3ec;
+    --sk-border-strong:   #b5b0e0;
+    --sk-tab-active-bg:   #eae8fa;
+    --sk-chip-count-bg:   #e4e1f7;
+    --sk-chip-count-fg:   #3d34a5;
+    --sk-filter-mute-bg:  rgba(236, 237, 247, 0.97);
+    /* Glass surface tokens — used for switcher + account pill in header */
+    --sk-glass-bg:        rgba(255, 255, 255, 0.09);
+    --sk-glass-border:    rgba(255, 255, 255, 0.16);
+    --sk-glass-shadow:    0 2px 8px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+
+    /* ── CLAUDE SKILLS namespace (--cl-*)
+         Logged-in /skills routes ONLY
+         Palette: warm earthy linen + terracotta/copper, calm editorial
+         Header and bg are closely harmonised — both warm linen tones.
+         Cards (#ffffff) float clearly above the earthy page bg. ── */
+    --cl-header:              #ede8e2;
+    --cl-bg:                  #e8e2d8;
+    --cl-surface:             #ffffff;
+    --cl-surface-muted:       #f0ece5;
+    --cl-accent:              #c96442;
+    --cl-accent-soft:         #da7e5a;
+    --cl-text:                #1f1a14;
+    --cl-text-muted:          #6b5f52;
+    --cl-border:              #d8d2c8;
+    --cl-border-soft:         #e4dfd7;
+    --cl-tab-active-bg:       #f0ebe3;
+    --cl-chip-count-bg:       #ede8df;
+    --cl-chip-count-fg:       #4a3728;
+    --cl-filter-mute-bg:      rgba(232, 226, 216, 0.97);
+    --cl-toggle-bg:           rgba(255, 253, 250, 0.96);
+    --cl-toggle-border:       #ddd7ce;
+    --cl-toggle-inactive-bg:  rgba(245, 241, 235, 0.90);
+    --cl-toggle-inactive-hover: rgba(237, 232, 225, 0.95);
+
+    /* ── shadcn/ui primitives ── */
+    --background:          250 249 247;
+    --foreground:          23 23 23;
+    --card:                255 255 255;
+    --card-foreground:     23 23 23;
+    --popover:             255 255 255;
+    --popover-foreground:  23 23 23;
+    --primary:             39 56 47;
+    --primary-foreground:  255 255 255;
+    --secondary:           201 222 182;
+    --secondary-foreground: 39 56 47;
+    --muted:               244 243 241;
+    --muted-foreground:    122 138 132;
+    --accent:              201 222 182;
+    --accent-foreground:   39 56 47;
+    --destructive:         220 38 38;
+    --destructive-foreground: 255 255 255;
+    --border:              228 237 232;
+    --input:               228 237 232;
+    --ring:                73 158 107;
+    --radius:              0.625rem;
+    --radius-sm:           0.5rem;
+    --radius-lg:           0.875rem;
+    --shadow-card-soft:    0 2px 10px rgba(39, 56, 47, 0.05);
+    --shadow-card-hover:   0 10px 26px rgba(39, 56, 47, 0.12);
+    --shadow-floating-glass: 0 14px 36px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.22);
+    --shadow-glass-pill:   0 8px 20px rgba(39,56,47,0.12), inset 0 1px 0 rgba(255,255,255,0.75);
+
+    /* ── Default semantic shell = Convert ──
+       (Before LibraryThemeSync hydrates; public/unauthenticated default) ── */
+    --shell-bg:           var(--cv-bg);
+    --shell-header-bg:    var(--cv-header);
+    --shell-fg:           var(--cv-text);
+    --shell-muted-fg:     var(--cv-text-muted);
+    --shell-border:       var(--cv-border);
+    --shell-elevated:     var(--cv-surface);
+    --shell-muted:        var(--cv-surface-muted);
+
+    --library-surface:       var(--cv-surface);
+    --library-surface-muted: var(--cv-surface-muted);
+    --library-accent:        var(--cv-fg);
+    --library-chip-bg:       var(--cv-lg);
+    --library-chip-fg:       var(--cv-dg);
+
+    --card-border:           var(--cv-border-strong);
+
+    --filter-bar-bg:          var(--cv-surface);
+    --filter-border:          var(--cv-border);
+    --filter-tab-active-fg:   var(--cv-dg);
+    --filter-tab-active-border: var(--cv-fg);
+    --filter-tab-active-bg:   rgba(201, 222, 182, 0.22);
+    --filter-tab-inactive-fg: var(--cv-text-muted);
+    --filter-chip-bg:         var(--cv-lg);
+    --filter-chip-fg:         var(--cv-dg);
+    --filter-input-border:    var(--cv-border);
+    --filter-input-focus-ring: var(--cv-fg);
+    --filter-panel-bg:        rgba(250, 249, 247, 0.97);
+    --filter-btn-active-bg:   var(--cv-dg);
+    --filter-btn-active-fg:   #ffffff;
+    --filter-clear-hover-fg:  var(--cv-dg);
+
+    --timeframe-strip-bg:  #eef4eb;
+    --timeframe-border:    var(--cv-border);
+
+    --tf-label:              var(--cv-text-muted);
+    --tf-ctl-bg:             rgba(255, 255, 255, 0.75);
+    --tf-ctl-border:         var(--cv-border);
+    --tf-ctl-fg:             var(--cv-text);
+    --tf-ctl-hover-bg:       #ffffff;
+    --tf-ctl-active-bg:      var(--cv-dg);
+    --tf-ctl-active-border:  var(--cv-dg);
+    --tf-ctl-active-fg:      #ffffff;
+    --tf-custom-placeholder: rgba(30, 43, 37, 0.4);
+    --tf-preview-bg:         rgba(201, 222, 182, 0.22);
+    --tf-preview-fg:         var(--cv-text);
+    --tf-preview-muted:      var(--cv-text-muted);
+    --tf-select-bg:          #ffffff;
+    --tf-select-border:      var(--cv-border);
+    --tf-select-fg:          var(--cv-text);
+    --tf-select-chevron:     rgba(30, 43, 37, 0.55);
+  }
+
+  /* ── CONVERT shell tokens ─────────────────────────────────────────────────── */
+  html[data-library='convert'],
+  .librarytokens-convert {
+    --shell-bg:           var(--cv-bg);
+    --shell-header-bg:    var(--cv-header);
+    --shell-fg:           var(--cv-text);
+    --shell-muted-fg:     var(--cv-text-muted);
+    --shell-border:       var(--cv-border);
+    --shell-elevated:     var(--cv-surface);
+    --shell-muted:        var(--cv-surface-muted);
+
+    --library-surface:       var(--cv-surface);
+    --library-surface-muted: var(--cv-surface-muted);
+    --library-accent:        var(--cv-fg);
+    --library-chip-bg:       var(--cv-lg);
+    --library-chip-fg:       var(--cv-dg);
+
+    --card-border:           var(--cv-border-strong);
+
+    --filter-bar-bg:          var(--cv-surface);
+    --filter-border:          var(--cv-border);
+    --filter-tab-active-fg:   var(--cv-dg);
+    --filter-tab-active-border: var(--cv-fg);
+    --filter-tab-active-bg:   rgba(201, 222, 182, 0.22);
+    --filter-tab-inactive-fg: var(--cv-text-muted);
+    --filter-chip-bg:         var(--cv-lg);
+    --filter-chip-fg:         var(--cv-dg);
+    --filter-input-border:    var(--cv-border);
+    --filter-input-focus-ring: var(--cv-fg);
+    --filter-panel-bg:        rgba(250, 249, 247, 0.97);
+    --filter-btn-active-bg:   var(--cv-dg);
+    --filter-btn-active-fg:   #ffffff;
+    --filter-clear-hover-fg:  var(--cv-dg);
+
+    --timeframe-strip-bg:  #eef4eb;
+    --timeframe-border:    var(--cv-border);
+
+    --tf-label:              var(--cv-text-muted);
+    --tf-ctl-bg:             rgba(255, 255, 255, 0.75);
+    --tf-ctl-border:         var(--cv-border);
+    --tf-ctl-fg:             var(--cv-text);
+    --tf-ctl-hover-bg:       #ffffff;
+    --tf-ctl-active-bg:      var(--cv-dg);
+    --tf-ctl-active-border:  var(--cv-dg);
+    --tf-ctl-active-fg:      #ffffff;
+    --tf-custom-placeholder: rgba(30, 43, 37, 0.4);
+    --tf-preview-bg:         rgba(201, 222, 182, 0.22);
+    --tf-preview-fg:         var(--cv-text);
+    --tf-preview-muted:      var(--cv-text-muted);
+    --tf-select-bg:          #ffffff;
+    --tf-select-border:      var(--cv-border);
+    --tf-select-fg:          var(--cv-text);
+    --tf-select-chevron:     rgba(30, 43, 37, 0.55);
+  }
+
+  /* ── SIDEKICK shell tokens ────────────────────────────────────────────────── */
+  html[data-library='sidekick'],
+  .librarytokens-sidekick {
+    --shell-bg:           var(--sk-bg);
+    --shell-header-bg:    var(--sk-header);
+    --shell-fg:           var(--sk-text);
+    --shell-muted-fg:     var(--sk-text-muted);
+    --shell-border:       var(--sk-border);
+    --shell-elevated:     var(--sk-surface);
+    --shell-muted:        var(--sk-surface-muted);
+
+    --library-surface:       var(--sk-surface);
+    --library-surface-muted: var(--sk-surface-muted);
+    --library-accent:        var(--sk-accent);
+    --library-chip-bg:       var(--sk-chip-count-bg);
+    --library-chip-fg:       var(--sk-chip-count-fg);
+
+    --card-border: var(--sk-border-strong);
+
+    --filter-bar-bg:          var(--sk-surface);
+    --filter-border:          var(--sk-border);
+    --filter-tab-active-fg:   var(--sk-text);
+    --filter-tab-active-border: var(--sk-accent);
+    --filter-tab-active-bg:   var(--sk-tab-active-bg);
+    --filter-tab-inactive-fg: var(--sk-text-muted);
+    --filter-chip-bg:         var(--sk-chip-count-bg);
+    --filter-chip-fg:         var(--sk-chip-count-fg);
+    --filter-input-border:    var(--sk-border-strong);
+    --filter-input-focus-ring: var(--sk-accent-bright);
+    --filter-panel-bg:        var(--sk-filter-mute-bg);
+    --filter-btn-active-bg:   var(--sk-accent);
+    --filter-btn-active-fg:   #ffffff;
+    --filter-clear-hover-fg:  var(--sk-text);
+
+    /* Sidekick: timeframe strip continues the dark header */
+    --timeframe-strip-bg:  #28244d;
+    --timeframe-border:    rgba(255, 255, 255, 0.07);
+
+    --tf-label:              rgba(255, 255, 255, 0.55);
+    --tf-ctl-bg:             rgba(255, 255, 255, 0.10);
+    --tf-ctl-border:         rgba(255, 255, 255, 0.20);
+    --tf-ctl-fg:             rgba(255, 255, 255, 0.88);
+    --tf-ctl-hover-bg:       rgba(255, 255, 255, 0.16);
+    --tf-ctl-active-bg:      var(--sk-accent-bright);
+    --tf-ctl-active-border:  var(--sk-accent-bright);
+    --tf-ctl-active-fg:      #ffffff;
+    --tf-custom-placeholder: rgba(255, 255, 255, 0.38);
+    --tf-preview-bg:         rgba(255, 255, 255, 0.10);
+    --tf-preview-fg:         rgba(255, 255, 255, 0.90);
+    --tf-preview-muted:      rgba(255, 255, 255, 0.50);
+    --tf-select-bg:          #ffffff;
+    --tf-select-border:      rgba(255, 255, 255, 0.55);
+    --tf-select-fg:          var(--sk-text);
+    --tf-select-chevron:     rgba(15, 14, 26, 0.55);
+  }
+
+  /* ── CLAUDE SKILLS shell tokens ───────────────────────────────────────────── */
+  html[data-library='claude'],
+  .librarytokens-claude {
+    --shell-bg:           var(--cl-bg);
+    --shell-header-bg:    var(--cl-header);
+    --shell-fg:           var(--cl-text);
+    --shell-muted-fg:     var(--cl-text-muted);
+    --shell-border:       var(--cl-border);
+    --shell-elevated:     var(--cl-surface);
+    --shell-muted:        var(--cl-surface-muted);
+
+    --library-surface:       var(--cl-surface);
+    --library-surface-muted: var(--cl-surface-muted);
+    --library-accent:        var(--cl-accent);
+    --library-chip-bg:       var(--cl-chip-count-bg);
+    --library-chip-fg:       var(--cl-chip-count-fg);
+
+    --card-border: var(--cl-border);
+
+    --filter-bar-bg:          var(--cl-surface);
+    --filter-border:          var(--cl-border-soft);
+    --filter-tab-active-fg:   var(--cl-text);
+    --filter-tab-active-border: var(--cl-accent);
+    --filter-tab-active-bg:   var(--cl-tab-active-bg);
+    --filter-tab-inactive-fg: var(--cl-text-muted);
+    --filter-chip-bg:         var(--cl-chip-count-bg);
+    --filter-chip-fg:         var(--cl-chip-count-fg);
+    --filter-input-border:    var(--cl-border);
+    --filter-input-focus-ring: var(--cl-accent-soft);
+    --filter-panel-bg:        var(--cl-filter-mute-bg);
+    --filter-btn-active-bg:   var(--cl-accent);
+    --filter-btn-active-fg:   #ffffff;
+    --filter-clear-hover-fg:  var(--cl-text);
+
+    /* Claude timeframe strip: same earthy warmth as header/bg (not white) */
+    --timeframe-strip-bg:  var(--cl-surface-muted);
+    --timeframe-border:    var(--cl-border);
+
+    --tf-label:              var(--cl-text-muted);
+    --tf-ctl-bg:             var(--cl-surface);
+    --tf-ctl-border:         var(--cl-border);
+    --tf-ctl-fg:             var(--cl-text);
+    --tf-ctl-hover-bg:       var(--cl-surface-muted);
+    --tf-ctl-active-bg:      var(--cl-accent);
+    --tf-ctl-active-border:  var(--cl-accent);
+    --tf-ctl-active-fg:      #ffffff;
+    --tf-custom-placeholder: rgba(31, 26, 20, 0.38);
+    --tf-preview-bg:         var(--cl-surface-muted);
+    --tf-preview-fg:         var(--cl-text);
+    --tf-preview-muted:      var(--cl-text-muted);
+    --tf-select-bg:          var(--cl-surface);
+    --tf-select-border:      var(--cl-border);
+    --tf-select-fg:          var(--cl-text);
+    --tf-select-chevron:     rgba(31, 26, 20, 0.45);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   BASE STYLES
+   ═══════════════════════════════════════════════════════════════════════════════ */
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply antialiased;
+    background: var(--shell-bg);
+    color: var(--cv-text);
+    font-size: 16px;
+    line-height: 1.55;
+    /* Default = Convert body font */
+    font-family: 'Darker Grotesque', system-ui, sans-serif;
+  }
+
+  /* ── Per-library body font overrides ── */
+  html[data-library='convert'] body {
+    font-family: 'Darker Grotesque', system-ui, sans-serif;
+    line-height: 1.58;
+  }
+
+  html[data-library='sidekick'] body {
+    font-family: 'Inter', system-ui, sans-serif;
+    line-height: 1.52;
+    color: var(--sk-text);
+  }
+
+  html[data-library='claude'] body {
+    font-family: 'Inter', system-ui, sans-serif;
+    line-height: 1.60;
+    color: var(--cl-text);
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font-family: inherit;
+  }
+
+  a {
+    color: inherit;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   TYPOGRAPHY UTILITIES
+   Base = Convert (Instrument Serif headings + Darker Grotesque body)
+   Library overrides live OUTSIDE @layer so they beat the layer cascade
+   ═══════════════════════════════════════════════════════════════════════════════ */
+@layer utilities {
+  /* ── Base type scale (Convert defaults) ── */
+  .type-display {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-size: 3rem;
+    line-height: 1.04;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    color: var(--shell-fg);
+  }
+  .type-h1 {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-size: 2.375rem;
+    line-height: 1.1;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    color: var(--shell-fg);
+  }
+  .type-h2 {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-size: 1.75rem;
+    line-height: 1.18;
+    font-weight: 400;
+    color: var(--shell-fg);
+  }
+  .type-h3 {
+    font-family: 'Darker Grotesque', system-ui, sans-serif;
+    font-size: 1.1875rem;
+    line-height: 1.28;
+    font-weight: 700;
+    color: var(--shell-fg);
+  }
+  .type-body {
+    font-size: 1.0625rem;
+    line-height: 1.58;
+    font-weight: 500;
+    color: var(--shell-fg);
+  }
+  .type-body-sm {
+    font-size: 0.9375rem;
+    line-height: 1.48;
+    font-weight: 500;
+    color: var(--shell-muted-fg);
+  }
+  .type-caption {
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    font-weight: 600;
+    color: var(--shell-muted-fg);
+  }
+  .type-label {
+    font-size: 0.6875rem;
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--shell-muted-fg);
+  }
+
+  .section-title {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-size: 1.75rem;
+    line-height: 1.18;
+    font-weight: 400;
+    color: var(--shell-fg);
+  }
+
+  .section-subtitle {
+    font-size: 0.9375rem;
+    line-height: 1.48;
+    font-weight: 500;
+    color: var(--shell-muted-fg);
+  }
+
+  /* ── Shared surface utilities ── */
+  .surface-card {
+    @apply rounded-xl shadow-card-soft;
+    background: var(--library-surface);
+    border: 1px solid var(--card-border);
+  }
+
+  .meta-pill {
+    @apply inline-flex items-center rounded-full px-2.5 py-1;
+    font-size: 0.6875rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1.2;
+  }
+
+  /* ── Font family utilities ── */
+  .font-serif {
+    font-family: 'Instrument Serif', Georgia, serif;
+  }
+  .font-sans {
+    font-family: 'Darker Grotesque', system-ui, sans-serif;
+  }
+  .font-sidekick {
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+  .font-claude-serif {
+    font-family: 'Source Serif 4', Georgia, serif;
+  }
+
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-cream;
+  }
+
+  .shadow-floating-glass {
+    box-shadow: var(--shadow-floating-glass);
+  }
+  .shadow-glass-pill {
+    box-shadow: var(--shadow-glass-pill);
+  }
+
+  /* ── Category pills ── */
+  .pill-CRO          { background: #e6f4ed; color: #1a5c35; }
+  .pill-LTV          { background: #fef8dc; color: #7a5800; }
+  .pill-BFCM         { background: #fff0e6; color: #b03800; }
+  .pill-Strategy     { background: #edf0f7; color: #2d3d6b; }
+  .pill-Acquisition  { background: #f0e8ff; color: #531fa0; }
+  .pill-SEO          { background: #e6effe; color: #1044a8; }
+  .pill-Subscriptions{ background: #fce8f5; color: #7d0e52; }
+  .pill-Tech         { background: #f0f0f0; color: #444444; }
+
+  /* ── Prompt highlight marks ── */
+  .mark-tf {
+    background: rgba(201, 222, 182, 0.5);
+    border-radius: 3px;
+    padding: 0 3px;
+    color: #1a4228;
+    font-weight: 700;
+    font-style: normal;
+  }
+  .mark-cmp {
+    background: rgba(255, 236, 130, 0.6);
+    border-radius: 3px;
+    padding: 0 3px;
+    color: #5e4800;
+    font-weight: 700;
+    font-style: normal;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   LIBRARY-AWARE TYPOGRAPHY OVERRIDES
+   Outside @layer so they always beat the base utilities above.
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── SIDEKICK: Inter only, high-weight, tight tracking ── */
+html[data-library='sidekick'] .type-display,
+html[data-library='sidekick'] .type-h1,
+html[data-library='sidekick'] .type-h2,
+html[data-library='sidekick'] .type-h3,
+html[data-library='sidekick'] .section-title,
+.librarytokens-sidekick .type-display,
+.librarytokens-sidekick .type-h1,
+.librarytokens-sidekick .type-h2,
+.librarytokens-sidekick .type-h3,
+.librarytokens-sidekick .section-title {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+/* ── CLAUDE: Inter for all UI headings; Source Serif 4 reserved for explicit .claude-serif-heading usage ── */
+html[data-library='claude'] .type-display,
+html[data-library='claude'] .type-h1,
+html[data-library='claude'] .type-h2,
+html[data-library='claude'] .type-h3,
+html[data-library='claude'] .section-title,
+.librarytokens-claude .type-display,
+.librarytokens-claude .type-h1,
+.librarytokens-claude .type-h2,
+.librarytokens-claude .type-h3,
+.librarytokens-claude .section-title {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+/* ── CONVERT: Instrument Serif for display + h1 + h2 (base already sets this) ──
+   Explicitly set here for clarity and for .librarytokens-convert wrappers.     ── */
+html[data-library='convert'] .type-display,
+html[data-library='convert'] .type-h1,
+html[data-library='convert'] .type-h2,
+html[data-library='convert'] .section-title,
+.librarytokens-convert .type-display,
+.librarytokens-convert .type-h1,
+.librarytokens-convert .type-h2,
+.librarytokens-convert .section-title {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* Convert h3: Darker Grotesque 700 (UI heading, not editorial serif) */
+html[data-library='convert'] .type-h3,
+.librarytokens-convert .type-h3 {
+  font-family: 'Darker Grotesque', system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   CONVERT FOOTER — always Convert-styled regardless of active library
+   ═══════════════════════════════════════════════════════════════════════════════ */
+.convert-footer[data-style-system='convert'] {
+  background: var(--cv-bg);
+  border-top: 1px solid var(--cv-border);
+}
+
+.convert-footer[data-style-system='convert'] .convert-footer__logo-area {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.convert-footer[data-style-system='convert'] .convert-footer__body {
+  font-family: 'Darker Grotesque', system-ui, sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  font-weight: 500;
+  color: var(--cv-text-muted);
+}
+
+.convert-footer[data-style-system='convert'] .convert-footer__link {
+  font-family: 'Darker Grotesque', system-ui, sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--cv-dg);
+  border: 1px solid var(--cv-border);
+  background: var(--cv-surface);
+  transition: background 0.15s;
+}
+
+.convert-footer[data-style-system='convert'] .convert-footer__link:hover {
+  background: rgba(201, 222, 182, 0.3);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   PROMPT BODY PROSE
+   ═══════════════════════════════════════════════════════════════════════════════ */
+.prompt-body {
+  font-size: 0.9375rem;
+  line-height: 1.72;
+  color: var(--shell-fg);
+  white-space: pre-wrap;
+  font-family: 'Darker Grotesque', system-ui, sans-serif;
+  font-weight: 500;
+}
+
+html[data-library='sidekick'] .prompt-body {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 400;
+  color: var(--sk-text);
+}
+
+html[data-library='claude'] .prompt-body {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 400;
+  color: var(--cl-text);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   UTILITIES
+   ═══════════════════════════════════════════════════════════════════════════════ */
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+*:focus-visible {
+  outline: 2px solid #499e6b;
+  outline-offset: 2px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   SIDEKICK SHELL — premium header gradient
+   Overrides the flat --shell-header-bg colour with a rich indigo gradient.
+   The token remains as a flat fallback; this targets the header div directly.
+   Glass treatment tokens (--sk-glass-*) are available for switcher/account
+   elements within the dark header.
+   ═══════════════════════════════════════════════════════════════════════════════ */
+html[data-library='sidekick'] #hdr > div {
+  background: linear-gradient(150deg, #151230 0%, #1a1735 45%, #231f47 100%);
+}
+
+html[data-library='sidekick'] .hdr-controls {
+  background: linear-gradient(180deg, #1f1c3d 0%, #252048 100%);
+}
